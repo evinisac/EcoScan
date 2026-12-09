@@ -165,6 +165,7 @@ class WasteItem(BaseModel):
     evidence: str = Field(default="", description="What you can see that tells the material: label, recycling code, colour, texture, shape")
     material_detail: Optional[str] = Field(default=None, description="e.g. PET, HDPE, aluminium, tempered glass, lithium-ion")
     category: str = Field(description="One of: " + ", ".join(WASTE_CATEGORIES))
+    lca_material: Optional[str] = Field(default=None, description="Key of the single listed recycling-impact material that makes up the largest share of this item's mass, or 'none' if nothing listed is close. Never 'mixed'.")
     disposal: str = Field(default="general_waste",
                           description="Where it should go at the END of its life, even if it is still usable now. One of: " + ", ".join(DISPOSAL_STREAMS))
     condition: Optional[str] = Field(default=None, description="e.g. clean, food-soiled, crushed, broken, leaking")
@@ -179,6 +180,13 @@ class WasteItem(BaseModel):
         t = norm_token(v) if v else "mixed_other"
         t = _CATEGORY_ALIASES.get(t, t)
         return t if t in WASTE_CATEGORIES else "mixed_other"
+
+    @field_validator("lca_material", mode="before")
+    @classmethod
+    def _lca(cls, v):
+        if v is None or not str(v).strip():
+            return None
+        return norm_token(v)
 
     @field_validator("disposal", mode="before")
     @classmethod
@@ -242,6 +250,7 @@ class Check(BaseModel):
 class ImpactItem(BaseModel):
     name: str
     status: Literal["computed", "no_factor", "no_mass"]
+    proxy_for: str = ""           # set when a related material's factor stands in (an assumption)
     pathway: str = "recycling"    # or "composting"
     material_key: Optional[str] = None
     material_label: Optional[str] = None

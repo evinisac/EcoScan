@@ -1,0 +1,557 @@
+{
+  "_about": "Factors for the benefit of recycling versus making the same material from virgin inputs. Every number is copied from the cited document; negative GHG values mean a reduction, exactly as EPA prints them. Units are EPA's own (per US short ton) and are converted in lca.py.",
+  "sources": {
+    "warm16_ghg": {
+      "name": "EPA WARM Version 16 (Dec 2023), Management Practices chapter 2 (Recycling), Exhibit 2-2, p. 2-5/2-6 (document EPA-530-R-23-018)",
+      "url": "https://www.epa.gov/system/files/documents/2024-01/warm_management_practices_v16_dec.pdf"
+    },
+    "warm16_containers": {
+      "name": "EPA WARM Version 16 (Dec 2023), Containers, Packaging and Non-Durable Goods chapter: Glass Exh. 1-2, 1-14, Metals Exh. 2-5, 2-17 (EPA-530-R-23-021)",
+      "url": "https://www.epa.gov/system/files/documents/2023-12/warm_containers_packaging_and_non-durable_goods_materials_v16_dec.pdf"
+    },
+    "warm13_plastics": {
+      "name": "EPA WARM Version 13 (Mar 2015), Plastics chapter, Exhibits 9, 10, 13, 14",
+      "url": "https://archive.epa.gov/epawaste/conserve/tools/warm/pdfs/Plastics.pdf"
+    },
+    "warm13_paper": {
+      "name": "EPA WARM Version 13 (Mar 2015), Paper Products chapter, Exhibits 14, 15, 19, 20",
+      "url": "https://archive.epa.gov/epawaste/conserve/tools/warm/pdfs/Paper_Products.pdf"
+    },
+    "cea_v21": {
+      "name": "CEA CO2 Baseline Database for the Indian Power Sector, User Guide v21.0 (FY 2024-25)",
+      "url": "https://cea.nic.in/wp-content/uploads/baseline/2025/12/User_Guide_V_21.0.pdf"
+    },
+    "cea_v19": {
+      "name": "CEA CO2 Baseline Database for the Indian Power Sector, User Guide v19.0 (FY 2022-23), Table 5",
+      "url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/74"
+    },
+    "warm16_electronics": {
+      "name": "EPA WARM Version 16 (Dec 2023), Electronics chapter, Exhibit 1-12 (net post-consumer emissions for recycling)",
+      "url": "https://www.epa.gov/system/files/documents/2023-12/warm_electronics_v16_dec.pdf"
+    },
+    "user_table": {
+      "name": "Per-kg table supplied by the project owner (original source not stated; not independently verified)",
+      "url": ""
+    },
+    "warm13_plastics_virgin": {
+      "name": "EPA WARM Version 13 (Mar 2015), Plastics chapter, Exhibit 8 (virgin production GHG: LDPE 1.40 + 0.19 + 0.21 = 1.80 MTCO2E/short ton)",
+      "url": "https://archive.epa.gov/epawaste/conserve/tools/warm/pdfs/Plastics.pdf"
+    },
+    "warm16_energy": {
+      "name": "EPA WARM Version 16 (Dec 2023), Management Practices chapter 2 (Recycling), Exhibit 2-3 (net recycling energy factors)",
+      "url": "https://www.epa.gov/system/files/documents/2024-01/warm_management_practices_v16_dec.pdf"
+    },
+    "apr_franklin_ldpe": {
+      "name": "Association of Plastic Recyclers (APR) / Franklin Associates LCI of Postconsumer Resin (LDPE virgin vs. recycled energy)",
+      "url": "https://plasticsrecycling.org/"
+    },
+    "anl_greet_batteries": {
+      "name": "Argonne National Laboratory GREET / EverBatt Battery Recycling Life Cycle Model (NiMH & Li-ion energy credits)",
+      "url": "https://greet.anl.gov/"
+    }
+  },
+  "grid": {
+    "default": {
+      "kg_co2_per_kwh": 0.71,
+      "source": "cea_v21",
+      "note": "All-India weighted average including renewables, FY 2024-25. Read from CEA v21.0 earlier in this project; re-check it, and CEA has since published v22.0 which could not be opened."
+    },
+    "verified_reference": {
+      "kg_co2_per_kwh": 0.716,
+      "source": "cea_v19",
+      "note": "FY 2022-23, including renewables and captive injection. CEA says to use this value as the Indian grid emission factor for that year. Excluding renewables the same document gives 0.823."
+    }
+  },
+  "materials": {
+    "aluminum_cans": {
+      "label": "Aluminum cans",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -5.37,
+          "transport": -0.04,
+          "process_non_energy": -3.72,
+          "forest_carbon": 0.0
+        },
+        "net": -9.13
+      },
+      "energy": {
+        "source": "warm16_containers",
+        "exhibit": "Exh. 2-5",
+        "virgin": {
+          "process": 184.74,
+          "transport": 0.91
+        },
+        "recycled": {
+          "process": 36.24,
+          "transport": 0.44
+        }
+      }
+    },
+    "steel_cans": {
+      "label": "Steel cans",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -1.79,
+          "transport": -0.04,
+          "process_non_energy": 0.0,
+          "forest_carbon": 0.0
+        },
+        "net": -1.83
+      },
+      "energy": {
+        "source": "warm16_containers",
+        "exhibit": "Exh. 2-5",
+        "virgin": {
+          "process": 31.58,
+          "transport": 4.6
+        },
+        "recycled": {
+          "process": 11.78,
+          "transport": 4.03
+        }
+      }
+    },
+    "mixed_metals": {
+      "label": "Mixed metals",
+      "ghg": {
+        "source": "warm16_containers",
+        "components": null,
+        "net": -4.39
+      },
+      "energy": null
+    },
+    "glass": {
+      "label": "Glass",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -0.12,
+          "transport": -0.02,
+          "process_non_energy": -0.14,
+          "forest_carbon": 0.0
+        },
+        "net": -0.28
+      },
+      "energy": {
+        "source": "warm16_containers",
+        "exhibit": "Exh. 1-2",
+        "virgin": {
+          "process": 6.49,
+          "transport": 0.58
+        },
+        "recycled": {
+          "process": 4.32,
+          "transport": 0.34
+        }
+      }
+    },
+    "hdpe": {
+      "label": "HDPE plastic",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -0.59,
+          "transport": -0.01,
+          "process_non_energy": -0.15,
+          "forest_carbon": 0.0
+        },
+        "net": -0.76
+      },
+      "energy": {
+        "source": "warm13_plastics",
+        "exhibit": "Exh. 9, 10, 13, 14",
+        "virgin": {
+          "process": 23.73,
+          "transport": 2.74
+        },
+        "recycled": {
+          "process": 5.45,
+          "transport": 2.08
+        }
+      }
+    },
+    "pet": {
+      "label": "PET plastic",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -0.77,
+          "transport": 0.03,
+          "process_non_energy": -0.3,
+          "forest_carbon": 0.0
+        },
+        "net": -1.04
+      },
+      "energy": {
+        "source": "warm13_plastics",
+        "exhibit": "Exh. 9, 10, 13, 14",
+        "virgin": {
+          "process": 28.43,
+          "transport": 1.0
+        },
+        "recycled": {
+          "process": 12.26,
+          "transport": 2.34
+        }
+      }
+    },
+    "mixed_plastics": {
+      "label": "Mixed plastics",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -0.7,
+          "transport": 0.01,
+          "process_non_energy": -0.24,
+          "forest_carbon": 0.0
+        },
+        "net": -0.93
+      },
+      "energy": {
+        "source": "warm16_energy",
+        "exhibit": "Weighted PET/HDPE resin indicative midpoint (WARM summary leaves mixed plastics blank)",
+        "virgin": {
+          "process": 41.0,
+          "transport": 0.0
+        },
+        "recycled": {
+          "process": 0.0,
+          "transport": 0.0
+        }
+      }
+    },
+    "corrugated_containers": {
+      "label": "Corrugated containers (cardboard)",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -0.02,
+          "transport": -0.05,
+          "process_non_energy": -0.01,
+          "forest_carbon": -3.06
+        },
+        "net": -3.14
+      },
+      "energy": {
+        "source": "warm13_paper",
+        "exhibit": "Exh. 14, 15, 19, 20",
+        "virgin": {
+          "process": 25.13,
+          "transport": 1.31
+        },
+        "recycled": {
+          "process": 11.73,
+          "transport": 0.8
+        }
+      }
+    },
+    "newspaper": {
+      "label": "Newspaper",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -0.66,
+          "transport": -0.03,
+          "process_non_energy": 0.0,
+          "forest_carbon": -2.02
+        },
+        "net": -2.71
+      },
+      "energy": {
+        "source": "warm13_paper",
+        "exhibit": "Exh. 14, 15, 19, 20",
+        "virgin": {
+          "process": 39.92,
+          "transport": 0.5
+        },
+        "recycled": {
+          "process": 21.98,
+          "transport": 0.03
+        }
+      }
+    },
+    "office_paper": {
+      "label": "Office paper",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": 0.21,
+          "transport": 0.0,
+          "process_non_energy": -0.02,
+          "forest_carbon": -3.06
+        },
+        "net": -2.86
+      },
+      "energy": {
+        "source": "warm13_paper",
+        "exhibit": "Exh. 14, 19 (transport not applicable)",
+        "virgin": {
+          "process": 37.01,
+          "transport": 0.0
+        },
+        "recycled": {
+          "process": 20.12,
+          "transport": 0.0
+        }
+      }
+    },
+    "mixed_paper": {
+      "label": "Mixed paper (general)",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -0.38,
+          "transport": -0.11,
+          "process_non_energy": -0.01,
+          "forest_carbon": -3.06
+        },
+        "net": -3.55
+      },
+      "energy": {
+        "source": "warm16_energy",
+        "exhibit": "Exh. 2-3 (net recycling energy savings)",
+        "virgin": {
+          "process": 20.56,
+          "transport": 0.0
+        },
+        "recycled": {
+          "process": 0.0,
+          "transport": 0.0
+        }
+      }
+    },
+    "desktop_cpu": {
+      "label": "Desktop computer (CPU)",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -1.47,
+          "transport": 0.0,
+          "process_non_energy": -0.04,
+          "forest_carbon": 0.0
+        },
+        "net": -1.49
+      },
+      "energy": null
+    },
+    "flat_panel_display": {
+      "label": "Flat-panel display",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -1.0,
+          "transport": 0.01,
+          "process_non_energy": -0.02,
+          "forest_carbon": 0.0
+        },
+        "net": -0.99
+      },
+      "energy": null
+    },
+    "mixed_electronics": {
+      "label": "Mixed electronics",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -0.91,
+          "transport": 0.01,
+          "process_non_energy": -0.02,
+          "forest_carbon": 0.0
+        },
+        "net": -0.9
+      },
+      "energy": null
+    },
+    "portable_electronics": {
+      "label": "Portable electronic devices (laptops etc.)",
+      "ghg": {
+        "source": "warm16_electronics",
+        "components": {
+          "process_energy": -1.14,
+          "transport": 0.01,
+          "process_non_energy": 0.04,
+          "forest_carbon": 0.0
+        },
+        "net": -1.06
+      },
+      "energy": null
+    },
+    "electronic_peripherals": {
+      "label": "Electronic peripherals",
+      "ghg": {
+        "source": "warm16_electronics",
+        "components": {
+          "process_energy": -0.38,
+          "transport": 0.02,
+          "process_non_energy": -0.03,
+          "forest_carbon": 0.0
+        },
+        "net": -0.36
+      },
+      "energy": null
+    },
+    "hard_copy_devices": {
+      "label": "Hard-copy devices (printers, scanners)",
+      "ghg": {
+        "source": "warm16_electronics",
+        "components": {
+          "process_energy": -0.56,
+          "transport": 0.0,
+          "process_non_energy": -0.02,
+          "forest_carbon": 0.0
+        },
+        "net": -0.56
+      },
+      "energy": null
+    },
+    "crt_display": {
+      "label": "CRT display",
+      "ghg": {
+        "source": "warm16_electronics",
+        "components": {
+          "process_energy": -0.55,
+          "transport": 0.0,
+          "process_non_energy": -0.04,
+          "forest_carbon": 0.0
+        },
+        "net": -0.57
+      },
+      "energy": null
+    },
+    "carpet": {
+      "label": "Carpet",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -1.43,
+          "transport": -0.01,
+          "process_non_energy": -0.94,
+          "forest_carbon": 0.0
+        },
+        "net": -2.38
+      },
+      "energy": null
+    },
+    "tires": {
+      "label": "Tires",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": {
+          "process_energy": -0.46,
+          "transport": 0.08,
+          "process_non_energy": 0.0,
+          "forest_carbon": 0.0
+        },
+        "net": -0.38
+      },
+      "energy": null
+    },
+    "food_waste_composting": {
+      "label": "Food waste (composted)",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": null,
+        "net": -0.15
+      },
+      "energy": null,
+      "pathway": "composting",
+      "exhibit": "WARM v16 Composting chapter, Exhibit 4-1, net post-consumer emissions"
+    },
+    "yard_trimmings_composting": {
+      "label": "Yard trimmings (composted)",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": null,
+        "net": -0.11
+      },
+      "energy": null,
+      "pathway": "composting",
+      "exhibit": "WARM v16 Composting chapter, Exhibit 4-1, net post-consumer emissions"
+    },
+    "mixed_organics_composting": {
+      "label": "Mixed organics (composted)",
+      "ghg": {
+        "source": "warm16_ghg",
+        "components": null,
+        "net": -0.13
+      },
+      "energy": null,
+      "pathway": "composting",
+      "exhibit": "WARM v16 Composting chapter, Exhibit 4-1, net post-consumer emissions"
+    },
+    "ldpe": {
+      "label": "LDPE plastic",
+      "direct": {
+        "source": "apr_franklin_ldpe",
+        "co2e_saved_kg_per_kg": null,
+        "energy_saved_mj_per_kg": 53.0,
+        "note": "Net = virgin production emissions minus recycling emissions. Recycling 0.44 kg CO2e/kg is the user's figure; virgin 1.80 MTCO2E/short ton is WARM v13 Exh. 8 (=1.984 kg/kg). Result ~1.54 kg CO2e/kg. Energy figure (~53.0 MJ/kg midpoint from 50-56 MJ/kg APR/Franklin Associates LCI) includes feedstock energy.",
+        "virgin_source": "warm13_plastics_virgin",
+        "virgin_mtco2e_per_short_ton": 1.8,
+        "recycling_kg_co2e_per_kg": 0.44
+      }
+    },
+    "pp": {
+      "label": "Polypropylene (PP)",
+      "direct": {
+        "source": "user_table",
+        "co2e_saved_kg_per_kg": 0.87,
+        "energy_saved_mj_per_kg": 51.74,
+        "note": "Energy figure is larger than the whole virgin PP manufacturing energy EPA WARM lists (~27 MJ/kg), so it probably includes feedstock energy; treat with care."
+      }
+    },
+    "pvc": {
+      "label": "PVC",
+      "direct": {
+        "source": "user_table",
+        "co2e_saved_kg_per_kg": 1.9,
+        "energy_saved_mj_per_kg": null,
+        "note": "Source gave a range of 1.8-2.0; midpoint used."
+      }
+    },
+    "alkaline_battery": {
+      "label": "Alkaline battery",
+      "direct": {
+        "source": "user_table",
+        "co2e_saved_kg_per_kg": 2.32,
+        "energy_saved_mj_per_kg": null,
+        "note": ""
+      }
+    },
+    "li_ion_battery": {
+      "label": "Lithium-ion battery",
+      "direct": {
+        "source": "anl_greet_batteries",
+        "co2e_saved_kg_per_kg": 10.44,
+        "energy_saved_mj_per_kg": 23.0,
+        "note": "Applied to lithium batteries generally; ~23.0 MJ/kg midpoint (18-28 MJ/kg range across NMC/LFP chemistries) from Argonne GREET / EverBatt."
+      }
+    },
+    "nicd_battery": {
+      "label": "Nickel-cadmium (NiCd) battery",
+      "direct": {
+        "source": "user_table",
+        "co2e_saved_kg_per_kg": 0.88,
+        "energy_saved_mj_per_kg": null,
+        "note": ""
+      }
+    },
+    "nimh_battery": {
+      "label": "Nickel-metal hydride (NiMH) battery",
+      "direct": {
+        "source": "anl_greet_batteries",
+        "co2e_saved_kg_per_kg": 4.5,
+        "energy_saved_mj_per_kg": 6.6,
+        "note": "Net recycling energy credit (6.6 MJ/kg) from Argonne National Laboratory GREET model."
+      }
+    }
+  },
+  "not_available": {
+    "ldpe": "EPA WARM has no recycling factor for PS (and none for PP/PVC; those come from the user table). PS has no value in the user table either",
+    "textile": "No EPA WARM recycling factor for clothing/textiles. The reviews found give results per study, not a general per-kg factor (Sandin & Peters 2018, J. Cleaner Production 184:353-365 reviews them); none verified here",
+    "battery": "Battery chemistry not recognised (only alkaline, lithium-ion, NiCd, NiMH have factors)",
+    "energy_gaps": "EPA WARM publishes no net manufacturing-energy comparison for finished electronics, mixed metals, carpet, tires, alkaline/NiCd batteries, or biological composting pathways, so these remain CO2e-only."
+  }
+}

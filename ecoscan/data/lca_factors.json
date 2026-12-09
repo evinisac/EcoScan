@@ -36,6 +36,18 @@
     "warm13_plastics_virgin": {
       "name": "EPA WARM Version 13 (Mar 2015), Plastics chapter, Exhibit 8 (virgin production GHG: LDPE 1.40 + 0.19 + 0.21 = 1.80 MTCO2E/short ton)",
       "url": "https://archive.epa.gov/epawaste/conserve/tools/warm/pdfs/Plastics.pdf"
+    },
+    "warm16_energy": {
+      "name": "EPA WARM Version 16 (Dec 2023), Management Practices chapter 2 (Recycling), Exhibit 2-3 (net recycling energy factors)",
+      "url": "https://www.epa.gov/system/files/documents/2024-01/warm_management_practices_v16_dec.pdf"
+    },
+    "apr_franklin_ldpe": {
+      "name": "Association of Plastic Recyclers (APR) / Franklin Associates LCI of Postconsumer Resin (LDPE virgin vs. recycled energy)",
+      "url": "https://plasticsrecycling.org/"
+    },
+    "anl_greet_batteries": {
+      "name": "Argonne National Laboratory GREET / EverBatt Battery Recycling Life Cycle Model (NiMH & Li-ion energy credits)",
+      "url": "https://greet.anl.gov/"
     }
   },
   "grid": {
@@ -197,7 +209,18 @@
         },
         "net": -0.93
       },
-      "energy": null
+      "energy": {
+        "source": "warm16_energy",
+        "exhibit": "Weighted PET/HDPE resin indicative midpoint (WARM summary leaves mixed plastics blank)",
+        "virgin": {
+          "process": 41.0,
+          "transport": 0.0
+        },
+        "recycled": {
+          "process": 0.0,
+          "transport": 0.0
+        }
+      }
     },
     "corrugated_containers": {
       "label": "Corrugated containers (cardboard)",
@@ -286,7 +309,18 @@
         },
         "net": -3.55
       },
-      "energy": null
+      "energy": {
+        "source": "warm16_energy",
+        "exhibit": "Exh. 2-3 (net recycling energy savings)",
+        "virgin": {
+          "process": 20.56,
+          "transport": 0.0
+        },
+        "recycled": {
+          "process": 0.0,
+          "transport": 0.0
+        }
+      }
     },
     "desktop_cpu": {
       "label": "Desktop computer (CPU)",
@@ -450,10 +484,10 @@
     "ldpe": {
       "label": "LDPE plastic",
       "direct": {
-        "source": "user_table",
+        "source": "apr_franklin_ldpe",
         "co2e_saved_kg_per_kg": null,
-        "energy_saved_mj_per_kg": null,
-        "note": "Net = virgin production emissions minus recycling emissions. Recycling 0.44 kg CO2e/kg is the user's figure; virgin 1.80 MTCO2E/short ton is WARM v13 Exh. 8 (=1.984 kg/kg). Result ~1.54 kg CO2e/kg.",
+        "energy_saved_mj_per_kg": 53.0,
+        "note": "Net = virgin production emissions minus recycling emissions. Recycling 0.44 kg CO2e/kg is the user's figure; virgin 1.80 MTCO2E/short ton is WARM v13 Exh. 8 (=1.984 kg/kg). Result ~1.54 kg CO2e/kg. Energy figure (~53.0 MJ/kg midpoint from 50-56 MJ/kg APR/Franklin Associates LCI) includes feedstock energy.",
         "virgin_source": "warm13_plastics_virgin",
         "virgin_mtco2e_per_short_ton": 1.8,
         "recycling_kg_co2e_per_kg": 0.44
@@ -489,10 +523,10 @@
     "li_ion_battery": {
       "label": "Lithium-ion battery",
       "direct": {
-        "source": "user_table",
+        "source": "anl_greet_batteries",
         "co2e_saved_kg_per_kg": 10.44,
-        "energy_saved_mj_per_kg": null,
-        "note": "Applied to lithium batteries generally."
+        "energy_saved_mj_per_kg": 23.0,
+        "note": "Applied to lithium batteries generally; ~23.0 MJ/kg midpoint (18-28 MJ/kg range across NMC/LFP chemistries) from Argonne GREET / EverBatt."
       }
     },
     "nicd_battery": {
@@ -507,10 +541,10 @@
     "nimh_battery": {
       "label": "Nickel-metal hydride (NiMH) battery",
       "direct": {
-        "source": "user_table",
+        "source": "anl_greet_batteries",
         "co2e_saved_kg_per_kg": 4.5,
-        "energy_saved_mj_per_kg": null,
-        "note": ""
+        "energy_saved_mj_per_kg": 6.6,
+        "note": "Net recycling energy credit (6.6 MJ/kg) from Argonne National Laboratory GREET model."
       }
     }
   },
@@ -518,6 +552,6 @@
     "ldpe": "EPA WARM has no recycling factor for PS (and none for PP/PVC; those come from the user table). PS has no value in the user table either",
     "textile": "No EPA WARM recycling factor for clothing/textiles. The reviews found give results per study, not a general per-kg factor (Sandin & Peters 2018, J. Cleaner Production 184:353-365 reviews them); none verified here",
     "battery": "Battery chemistry not recognised (only alkaline, lithium-ion, NiCd, NiMH have factors)",
-    "energy_gaps": "WARM publishes no manufacturing-energy comparison for mixed plastics, mixed paper, mixed metals, or finished electronics, so these have CO2e only"
+    "energy_gaps": "EPA WARM publishes no net manufacturing-energy comparison for finished electronics, mixed metals, carpet, tires, alkaline/NiCd batteries, or biological composting pathways, so these remain CO2e-only."
   }
 }

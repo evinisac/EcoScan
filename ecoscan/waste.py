@@ -5,6 +5,7 @@ from typing import Dict, List, Tuple, Union
 
 from .backends import Backend, BackendError, ask
 from .imaging import ImagePayload
+from .lca import load_factors
 from .schemas import WASTE_CATEGORIES, WasteReading, WasteReport
 
 WASTE_SYSTEM = (
@@ -31,7 +32,6 @@ Categories (classify by the item's main material, not by what it was used for):
 - hazardous_chemical: paint, solvents, pesticides, cleaners, lab chemicals, aerosol cans, oil, CFL tubes, anything with a hazard label.
 - textile: clothes, cloth, shoes, bags made of fabric.
 - medical: syringes, masks, gloves, bandages, medicines, sanitary items.
-- mixed_other: multi-material or unidentifiable items that fit nowhere above (ceramics, diapers, dust).
 
 Rules
 - A bottle with a metal cap is glass or plastic by its body. A battery inside a toy is still e_waste for the toy; list a loose battery as battery.
@@ -40,6 +40,17 @@ Rules
 - confidence: 0.9 or more only when the material is clearly visible. Use 0.5 to 0.7 when you are inferring from shape alone. Do not use 1.0.
 - Return an empty list only when the photo has no physical object to assess (a person, scenery, a blank wall); explain in image_problem. If the photo is blurry, dark or the object is cut off, say so in image_problem.
 - Do not invent items you cannot see."""
+
+def lca_options() -> str:
+    """The recycling-impact materials the model may choose from, read from the factor file (no 'mixed' entries)."""
+    mats = load_factors()["materials"]
+    return "\n".join(f"- {k}: {m['label']}" for k, m in mats.items() if not k.startswith("mixed"))
+
+
+WASTE_PROMPT += """
+
+Recycling-impact material: for every item also fill lca_material with exactly ONE key from the list below, even when the item is made of several materials. Choose the listed material that makes up the largest share of the item's mass (a laptop -> portable_electronics; a glass jar with a metal lid -> glass; a bag of mixed plastic bottles -> the most common resin; a plastic-lined paper cup -> whichever of paper or the plastic resin weighs more). The category above does not limit this choice: a syringe is category medical, but its body is plastic, so lca_material is the plastic resin (pp is the usual syringe plastic); a pencil is mostly wood, which is not listed, so it gets "none". lca_material must be ONE key written exactly as in the list (for example pvc), never two keys and never "mixed". When you are unsure between two resins or materials (for example PS or PVC), choose the one that appears in the list. If a plastic is clearly a resin that is not in the list (for example ps, abs, nylon), write that resin name and the library will substitute the closest listed plastic. Never invent a key for anything else. If nothing in the list is close (clothing, polystyrene, an unknown battery), answer "none".
+""" + lca_options()
 
 REVIEW_NOTE = """
 

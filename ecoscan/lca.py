@@ -135,9 +135,60 @@ def _tier(co2_per_kg: float) -> str:
     return "high" if co2_per_kg >= HIGH_CO2E_PER_KG else "moderate" if co2_per_kg >= MODERATE_CO2E_PER_KG else "low"
 
 
+_RESINS = (("hdpe", r"\bhdpe\b|high[- ]density"), ("ldpe", r"\bldpe\b|low[- ]density"), ("pet", r"\bpete?\b|terephthalate"),
+           ("pp", r"\bpp\b|polypropylene"), ("pvc", r"\bpvc\b|vinyl"))
+
+
+def _resolve_unlisted(item, chosen: str, f: dict) -> Optional[str]:
+    """The model gave something that is not a factor key (e.g. 'ps/ldpe'). Find the best listed material anyway.
+
+    1. Plastics: resins named in what the model SAW/identified (material detail, name, evidence), skipping resins with no factor
+       (so 'PS or PVC' resolves to PVC).
+    2. Any listed key appearing as a piece of the model's own answer ('glass/metal').
+    3. Matching on the item's name and material text.
+    """
+    mats = f["materials"]
+    if item.category == "plastic":
+        seen = " ".join([item.material_detail or "", item.name or "", item.evidence or ""]).lower()
+        for k, rx in _RESINS:
+            if k in mats and re.search(rx, seen):
+                return k
+    for tok in re.split(r"[\s/,;&+_]+|\bor\b|\band\b", (chosen or "").lower()):
+        if tok in mats and not tok.startswith("mixed"):
+            return tok
+        if item.category == "plastic":
+            for k, rx in _RESINS:
+                if k == tok or re.search(rx, tok):
+                    return k if k in mats else None
+    r = material_key(item.category, item.name, item.material_detail)
+    return None if item.category == "plastic" and r == "mixed_plastics" else r  # let the plastic proxy table decide
+
+
+def _plastic_proxy(item, chosen: str, f: dict):
+    """Closest listed plastic for a resin that has no factor. Returns (key, explanation)."""
+    seen = " ".join([item.material_detail or "", item.name or "", item.evidence or "", chosen or ""]).lower()
+    for pr in f.get("plastic_proxies", []):
+        if re.search(pr["match"], seen):
+            use = f["materials"][pr["use"]]["label"]
+            return pr["use"], f"{pr['name']} has no recycling factor; {use} used as the closest related plastic ({pr['why']}). Assumption, not an EPA value."
+    d = f.get("plastic_default_proxy")
+    if d:
+        return d["use"], f"Resin not identified or not covered; {f['materials'][d['use']]['label']} used ({d['why']}). Assumption."
+    return None, ""
+
+
 def assess_item(item, factors: Optional[dict] = None) -> ImpactItem:
     f = factors or load_factors()
-    key = material_key(item.category, item.name, item.material_detail)
+    chosen = getattr(item, "lca_material", None)
+    if chosen == "none" and item.category != "plastic":
+        key = None
+    elif chosen in f["materials"]:
+        key = chosen
+    else:
+        key = _resolve_unlisted(item, chosen or "", f)
+    proxy_note = ""
+    if (key is None or key not in f["materials"]) and item.category == "plastic":
+        key, proxy_note = _plastic_proxy(item, chosen or "", f)
     if key is None or key not in f["materials"]:
         na = f["not_available"]
         why = {"plastic": na.get("ldpe"), "textile": na.get("textile"), "battery": na.get("battery")}.get(
@@ -162,9 +213,11 @@ def assess_item(item, factors: Optional[dict] = None) -> ImpactItem:
         note = ("Composting, not recycling: WARM Exhibit 4-1 net GHG for composting; not a recycled-vs-virgin manufacturing saving, and no energy figure. " + note).strip()
     if key == "portable_electronics" and not any(w in item.name.lower() for w in ("laptop", "notebook")):
         note += " WARM's portable-device factor is described for laptop-type devices; applied to similar devices as an approximation."
+    if proxy_note:
+        note = (proxy_note + " " + note).strip()
     if m.get("direct", {}).get("note"):
         note += " " + m["direct"]["note"]
-    out = dict(name=item.name, pathway=m.get("pathway", "recycling"), material_key=key, material_label=m["label"],
+    out = dict(name=item.name, pathway=m.get("pathway", "recycling"), proxy_for="plastic proxy" if proxy_note else "", material_key=key, material_label=m["label"],
                co2e_per_kg=round(co2_kg, 4), energy_per_kg_kwh=None if e_kg is None else round(e_kg, 4),
                worth_recycling=tier, verdict=verdict, note=note.strip())
     if not item.estimated_mass_g:
